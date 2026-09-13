@@ -24,18 +24,19 @@ Releases are built and published automatically by GitHub Actions when a version 
 # git push origin development:main    # bring main up to date without switching branches
 # git push origin
 # tag must match version.txt exactly (without the v prefix)
-git tag -a v0.2.27 -m "reset wi-fi system before retry"
-git push origin v0.2.27              # triggers the Actions build and release
+git commit -m "build under Mint with ESP-IDF v6.0.3" 
+git tag -a v0.2.28 -m "build under Mint with ESP-IDF v6.0.3"
+git push origin v0.2.28              # triggers the Actions build and release
 
 # in target repo root
 cd framework
 git fetch --tags
 git -C . describe --tags
-git checkout v0.2.27       # e.g. v1.2.0
+git checkout v0.2.28       # e.g. v1.2.0
 
 cd ..
 git add framework
-git commit -m "framework v0.2.27 reset wi-fi system before retry"
+git commit -m "build under Mint with ESP-IDF v6.0.3"
 git push
 
 ```
