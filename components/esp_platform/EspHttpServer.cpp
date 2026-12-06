@@ -65,7 +65,7 @@ void EspHttpServer::start() {
         return;
     }
 
-    // ESP-IDF v6.0.3: HTTPD_SSL_CONFIG_DEFAULT() doesn't initialize the newly
+    // ESP-IDF v6.0.3+ (incl. 6.1): HTTPD_SSL_CONFIG_DEFAULT() doesn't initialize the newly
     // added use_secure_element field — upstream macro bug, not ours.
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wmissing-field-initializers"

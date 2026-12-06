@@ -272,9 +272,10 @@ void FrameworkContext::setApSsidConfig(std::string prefix,
 }
 
 void FrameworkContext::setApPassword(std::string password) {
-    apConfig.password = std::move(password);
+    // Decide auth mode before the move: a moved-from string is left empty.
     apConfig.auth     = password.empty() ? wifi_manager::WiFiAuthMode::Open
                                          : wifi_manager::WiFiAuthMode::WPA2_PSK;
+    apConfig.password = std::move(password);
 }
 
 void FrameworkContext::setWifiPowerSaveMode(wifi_manager::WiFiPowerSaveMode mode) {

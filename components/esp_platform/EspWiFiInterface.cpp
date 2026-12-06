@@ -165,14 +165,25 @@ Result EspWiFiInterface::startAp(const ApConfig& config) {
 
     apActive = true;
     wifi_mode_t mode = computeMode();
-    // Config must be set before the mode change: the driver is already
-    // running continuously (see startDriver()), so switching the mode to
-    // include AP triggers wifi_softap_start() immediately in the driver's
-    // own task. If that fires before a valid AP config is resident, the
-    // WiFi blob null-derefs inside ieee80211_hostap_attach (LoadProhibitedCause,
-    // excvaddr=0x2c) — root-caused 2026-07-18 from a field panic coredump.
-    WIFI_CHECK(esp_wifi_set_config(WIFI_IF_AP, &ap_cfg));
+    // Two driver constraints pin down this ordering:
+    //  1. The AP config must be resident before the SoftAP actually starts.
+    //     The driver runs continuously (see startDriver()), so switching the
+    //     mode to include AP while it is running triggers wifi_softap_start()
+    //     immediately in the driver's own task; without a valid config the
+    //     WiFi blob null-derefs inside ieee80211_hostap_attach
+    //     (LoadProhibitedCause, excvaddr=0x2c) — root-caused 2026-07-18 from
+    //     a field panic coredump.
+    //  2. esp_wifi_set_config(WIFI_IF_AP) is only valid once the AP interface
+    //     is enabled. IDF 6.0 tolerated calling it earlier; IDF 6.1 enforces
+    //     it and returns ESP_ERR_WIFI_MODE while the mode is still NULL.
+    // So stop the driver, set mode then config (nothing starts while stopped),
+    // and start again. startAp() is only reached on entering AP_Mode, when STA
+    // is not connected, so the stop does not drop a live STA link.
+    WIFI_CHECK(esp_wifi_stop());
     WIFI_CHECK(esp_wifi_set_mode(mode));
+    WIFI_CHECK(esp_wifi_set_config(WIFI_IF_AP, &ap_cfg));
+    WIFI_CHECK(esp_wifi_start());
+    WIFI_CHECK(esp_wifi_set_ps(toEspPs(ctx.psMode)));   // PS mode can reset across stop/start
     currentMode = mode;
     return Result::Ok;
 }

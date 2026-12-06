@@ -11,9 +11,11 @@ Always explain what you plan to do and ask for confirmation before editing any f
 
 ## Git operations
 
-**Never run git commands that mutate repository state** — `commit`, `push`, `tag`, `add` (as a prelude to committing), `checkout -- <path>`/`reset`/`merge`/`rebase`, or anything else that writes to `.git` or discards working-tree changes. Doing this from the sandbox has repeatedly left stale `index.lock` files that then block Jon's own local git usage — this has happened on this exact repo and on `sound-capture-node`'s `framework/` submodule checkout.
+**Check with Jon before running any git command that mutates repository state** — `commit`, `push`, `tag`, `add` (as a prelude to committing), `checkout`/`reset`/`merge`/`rebase`, or anything else that writes to `.git` or discards working-tree changes. Say exactly what you will run and wait for his OK. Once he agrees, you may run it yourself.
 
-Read-only git commands (`status`, `log`, `diff`, `show`, `blame`) are fine. For anything that changes repo state — including reverting an edit, or bumping the submodule pin in a consuming project — either use the `Edit`/`Write` tools to restore file contents directly, or ask Jon to run the git command himself.
+Read-only git commands (`status`, `log`, `diff`, `show`, `blame`) are fine without asking.
+
+If a git command fails on an `index.lock` file, stop and tell Jon rather than deleting the lock. (Running git from a sandbox on a Windows-mounted checkout used to leave stale locks behind; this has not been seen when running natively on Linux.)
 
 ## Key facts
 
