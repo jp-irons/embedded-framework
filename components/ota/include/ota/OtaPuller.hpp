@@ -13,7 +13,7 @@ namespace ota {
  *
  * baseUrl            — Base URL of the GitHub release asset directory, e.g.
  *                      "https://github.com/user/repo/releases/latest/download"
- *                      OtaPuller appends "/version.txt" and "/firmware.bin".
+ *                      OtaPuller appends "/version.txt" and "/<firmwareFile>".
  *
  * checkIntervalS     — Seconds between automatic background checks.
  *                      Set to 0 to disable the periodic task (manual / MQTT
@@ -31,12 +31,19 @@ namespace ota {
  *                      POST /firmware/autoUpdate API is accepted.  When false,
  *                      autoUpdateEnabled is always authoritative and the toggle
  *                      is hidden; POST /firmware/autoUpdate returns 403.
+ *
+ * firmwareFile       — Name of the firmware asset under baseUrl.  Defaults to
+ *                      "firmware.bin".  Apps built for several boards can
+ *                      publish one asset per board (e.g. "firmware-lcd35.bin")
+ *                      and set this per build so each device pulls its own.
+ *                      An empty string falls back to "firmware.bin".
  */
 struct OtaPullConfig {
     std::string baseUrl;
     uint32_t    checkIntervalS    = 0;
     bool        autoUpdateEnabled = true;
     bool        uiSettable        = true;
+    std::string firmwareFile      = "firmware.bin";
 };
 
 /**

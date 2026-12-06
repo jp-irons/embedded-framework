@@ -105,7 +105,7 @@ static framework::FrameworkContext setupFramework() {
     // ── Pull-based OTA ────────────────────────────────────────────────────
     // baseUrl            — GitHub Releases download directory for this repo.
     //                      OtaPuller appends "/version.txt" (checked first)
-    //                      and "/firmware.bin" (downloaded only if newer).
+    //                      and "/<firmwareFile>" (downloaded only if newer).
     // checkIntervalS     — Seconds between background checks; 0 disables the
     //                      periodic task (manual / MQTT-triggered checks still
     //                      work via the firmware UI or checkNow()).
@@ -120,6 +120,8 @@ static framework::FrameworkContext setupFramework() {
     //                      accepted; the user's choice survives reboots via NVS.
     //                      When false, autoUpdateEnabled is always authoritative
     //                      and the toggle is hidden.
+    // firmwareFile       — Asset name under baseUrl; defaults to "firmware.bin".
+    //                      Set it per build when one release serves several boards.
     fw.setOtaPullConfig({
         .baseUrl           = "https://github.com/jp-irons/embedded-framework/releases/latest/download",
         .checkIntervalS    = 3600,

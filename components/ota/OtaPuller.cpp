@@ -9,7 +9,7 @@
 // pattern of EspNvsStore, EspTimerInterface, EspWiFiInterface, etc.) so that
 // OtaPuller depends only on portable interfaces and can be tested without
 // hardware.  Candidate interfaces:
-//   - OtaTransport  (fetch version.txt, stream firmware.bin)
+//   - OtaTransport  (fetch version.txt, stream the firmware asset)
 //   - OtaFlashWriter (wrap esp_https_ota_begin/perform/finish)
 //   - A KeyValueStore injection (already exists) replacing raw nvs_open calls
 //   - Task scheduling via TimerInterface or a new TaskInterface
@@ -279,6 +279,14 @@ static void pullTask(void* /*arg*/) {
     }
 }
 
+/** Full URL of the firmware asset: active base URL + configured file name. */
+static std::string firmwareUrl() {
+    const std::string& file = s_config.firmwareFile.empty()
+        ? std::string("firmware.bin")
+        : s_config.firmwareFile;
+    return s_activeUrl + "/" + file;
+}
+
 // ---------------------------------------------------------------------------
 // Public API
 // ---------------------------------------------------------------------------
@@ -356,7 +364,6 @@ bool OtaPuller::checkNow() {
     setCheckState(PullCheckState::Checking);
 
     const std::string versionUrl  = s_activeUrl + "/version.txt";
-    const std::string firmwareUrl = s_activeUrl + "/firmware.bin";
 
     // ── Step 1: fetch remote version ──────────────────────────────────────
     log.info("checkNow: fetching %s", versionUrl.c_str());
@@ -398,8 +405,7 @@ bool OtaPuller::checkNow() {
     if (s_autoUpdateEnabled.load(std::memory_order_acquire)) {
         log.info("checkNow: update available (%s) — auto-update enabled, downloading now",
                  remote.c_str());
-        const std::string firmwareUrl = s_activeUrl + "/firmware.bin";
-        return doDownloadAndFlash(firmwareUrl, remote);
+        return doDownloadAndFlash(firmwareUrl(), remote);
     }
 
     log.info("checkNow: update available (%s) — awaiting user confirmation",
@@ -524,11 +530,11 @@ bool OtaPuller::applyUpdate() {
 
     // Reconstruct the firmware URL and capture the remote version string that
     // checkNow() stored in s_checkMessage when it set UpdateAvailable.
-    const std::string firmwareUrl   = s_activeUrl + "/firmware.bin";
+    const std::string url           = firmwareUrl();
     const std::string remoteVersion = s_checkMessage;
 
-    log.info("applyUpdate: user confirmed — downloading %s", firmwareUrl.c_str());
-    return doDownloadAndFlash(firmwareUrl, remoteVersion);
+    log.info("applyUpdate: user confirmed — downloading %s", url.c_str());
+    return doDownloadAndFlash(url, remoteVersion);
 }
 
 void OtaPuller::cancelUpdate() {
